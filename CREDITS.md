@@ -3,7 +3,7 @@
 ## Utilisés dans le jeu
 
 - `assets/sprites/hero_knight.png` : chevalier tiré du [16x16 DungeonTileset II](https://0x72.itch.io/dungeontileset-ii) (v1.7) de 0x72, licence CC0.
-- `assets/tilesets/dungeon_0x72.png` : planche complète du même pack (v1.7), pour les tuiles du donjon, l'épée du héros (`weapon_regular_sword`) et la caisse (`crate`), licence CC0.
+- `assets/tilesets/dungeon_0x72.png` : planche complète du même pack (v1.7), pour les tuiles du donjon, l'épée du héros (`weapon_regular_sword`), la caisse (`crate`) et le gobelin (`goblin_idle_anim`, `goblin_run_anim`), licence CC0.
 
 ## Prévus
 
