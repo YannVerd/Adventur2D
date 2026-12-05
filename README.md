@@ -6,7 +6,7 @@ Action-aventure en vue de dessus façon Zelda, en rogue-lite : des runs courts d
 
 1. Installer [Godot 4](https://godotengine.org/download) (version standard, pas .NET).
 2. Dans le gestionnaire de projets, cliquer sur « Importer » et choisir `project.godot`.
-3. Appuyer sur F5 : le héros (carré bleu) se déplace avec les flèches et bute contre le bloc.
+3. Appuyer sur F5 : le héros (un chevalier) se déplace avec ZQSD, les flèches ou le stick gauche d'une manette, et bute contre le bloc.
 
 ## Organisation
 
@@ -14,6 +14,6 @@ Action-aventure en vue de dessus façon Zelda, en rogue-lite : des runs courts d
 | --- | --- |
 | `scenes/` | Scènes Godot (`.tscn`) : `main` (salle de test), `player` (héros) |
 | `scripts/` | Scripts GDScript (`.gd`) |
-| `assets/` | Graphismes et sons, à venir (voir `CREDITS.md`) |
+| `assets/` | Graphismes et sons (voir `CREDITS.md`) |
 
 Résolution interne de 320×180 pixels, agrandie par un facteur entier pour garder le pixel art net.
