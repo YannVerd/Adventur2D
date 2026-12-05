@@ -1,13 +1,24 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/rooms/room_01.tscn" id="2_room"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://scenes/props/caisse.tscn" id="4_caisse"]
 
 [node name="Main" type="Node2D"]
+y_sort_enabled = true
 script = ExtResource("1_main")
 
 [node name="Salle01" parent="." instance=ExtResource("2_room")]
+
+[node name="Caisse" parent="." instance=ExtResource("4_caisse")]
+position = Vector2(200, 120)
+
+[node name="Caisse2" parent="." instance=ExtResource("4_caisse")]
+position = Vector2(296, 136)
+
+[node name="Caisse3" parent="." instance=ExtResource("4_caisse")]
+position = Vector2(248, 200)
 
 [node name="Player" parent="." instance=ExtResource("3_player")]
 position = Vector2(240, 144)
