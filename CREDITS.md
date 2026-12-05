@@ -3,6 +3,7 @@
 ## Utilisés dans le jeu
 
 - `assets/sprites/hero_knight.png` : chevalier tiré du [16x16 DungeonTileset II](https://0x72.itch.io/dungeontileset-ii) (v1.7) de 0x72, licence CC0.
+- `assets/tilesets/dungeon_0x72.png` : planche complète du même pack (v1.7), pour les tuiles du donjon, licence CC0.
 
 ## Prévus
 
