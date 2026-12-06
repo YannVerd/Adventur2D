@@ -106,6 +106,16 @@ func _update_animation(is_moving: bool) -> void:
 	sprite.play(state + "_" + suffix)
 
 
+## Place le héros à l'entrée d'une salle, tourné dans la direction donnée,
+## sans élan ni recul hérités de la salle précédente.
+func place_at(new_position: Vector2, direction: Vector2) -> void:
+	global_position = new_position
+	velocity = Vector2.ZERO
+	knockback = Vector2.ZERO
+	facing = direction
+	_update_animation(false)
+
+
 ## Lance un coup d'épée dans la direction regardée.
 ## Toute l'animation (lame qui balaie, Hitbox active quelques centièmes de
 ## seconde) est décrite dans l'AnimationPlayer : ouvre-le dans l'éditeur pour

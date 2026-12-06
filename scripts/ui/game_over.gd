@@ -53,4 +53,7 @@ func _restart() -> void:
 	# Important : enlever la pause AVANT de recharger, sinon la nouvelle
 	# salle démarrerait figée (la pause appartient à l'arbre, pas à la scène).
 	get_tree().paused = false
+	# GameState survit au rechargement (c'est un autoload) : on le remet à
+	# zéro, sinon le run reprendrait dans la dernière salle, monstres tués.
+	GameState.new_run()
 	get_tree().reload_current_scene()

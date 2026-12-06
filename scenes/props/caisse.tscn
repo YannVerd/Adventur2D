@@ -14,7 +14,7 @@ size = Vector2(14, 8)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hurt"]
 size = Vector2(14, 20)
 
-[node name="Caisse" type="StaticBody2D"]
+[node name="Caisse" type="StaticBody2D" groups=["remembered"]]
 script = ExtResource("1_caisse")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
