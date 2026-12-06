@@ -4,8 +4,11 @@ extends Hitbox
 ##
 ## C'est une Hitbox (elle hérite de hitbox.gd) qui avance toute seule : le
 ## héros la reçoit comme le coup d'un gobelin, sans rien changer à son code.
-## Elle disparaît quand elle touche un mur ou le héros, ou au bout de
-## « lifetime » secondes.
+## Elle disparaît quand elle touche le héros, un mur ou une caisse, ou au bout
+## de « lifetime » secondes. Elle passe par-dessus les trous : ils sont sur
+## la couche physique 4 « trous », que son masque ne surveille pas (seule la
+## couche 1 « monde » l'arrête). Le héros et les monstres, eux, surveillent
+## les couches 1 et 4 : ils ne peuvent pas traverser les trous.
 ##
 ## Comme l'éclat, elle n'est jamais posée à la main : le monstre qui tire
 ## l'instancie avec tirer().
@@ -48,12 +51,22 @@ func _physics_process(delta: float) -> void:
 
 
 func _on_body_entered(body: Node2D) -> void:
-	# Les monstres sont aussi des corps physiques : on les traverse.
-	if body is Ennemi:
+	# Les monstres et le héros sont aussi des corps physiques : on les
+	# traverse. Le héros est touché par sa Hurtbox (voir on_hit()), qui
+	# couvre tout son corps et pas seulement ses pieds.
+	if body is Ennemi or body.is_in_group("player"):
 		return
-	# Un mur (le calque « Murs »), une caisse ou le héros : le tir s'arrête.
-	# queue_free() attend la fin de l'image : la Hurtbox du héros a le temps
-	# de recevoir le coup.
+	# Un mur (le calque « Murs ») ou une caisse : le tir s'arrête.
+	_disappear()
+
+
+## La Hurtbox du héros vient de recevoir ce tir.
+func on_hit() -> void:
+	_disappear()
+
+
+func _disappear() -> void:
+	# set_deferred() : on est au milieu d'un calcul physique.
 	set_deferred("monitoring", false)
 	set_deferred("monitorable", false)
 	queue_free()

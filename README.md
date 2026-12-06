@@ -32,7 +32,7 @@ Deux composants `Area2D` séparent « ce qui frappe » de « ce qui encaisse » 
 | Gobelin | 3 `attaques_ennemis` (son corps) | 2 `attaques_heros` |
 | Caisse | aucune | 2 `attaques_heros` |
 
-Couches physiques nommées dans Projet > Paramètres du projet > Noms de calques > Physique 2D : 1 `monde`, 2 `attaques_heros`, 3 `attaques_ennemis`. Dans l'Inspecteur, la couche 3 correspond à la valeur 4 dans le fichier `.tscn` (chaque couche est un bit : 1, 2, 4, 8…).
+Couches physiques nommées dans Projet > Paramètres du projet > Noms de calques > Physique 2D : 1 `monde`, 2 `attaques_heros`, 3 `attaques_ennemis`, 4 `trous`. Les trous du sol ont leur collision sur la couche 4 (calque physique 1 du TileSet) : le héros et les monstres surveillent les couches 1 et 4 (masque 9) et ne les traversent pas, alors que les flèches et boules de feu, qui ne surveillent que la couche 1, passent par-dessus. Dans l'Inspecteur, la couche 3 correspond à la valeur 4 dans le fichier `.tscn` (chaque couche est un bit : 1, 2, 4, 8…).
 
 ## Salles, portes et GameState
 

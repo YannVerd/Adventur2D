@@ -9,3 +9,9 @@ extends Area2D
 
 ## Points de vie retirés à chaque coup.
 @export var damage: int = 1
+
+
+## Appelé par la Hurtbox qui vient de recevoir ce coup. Ne fait rien pour une
+## épée ou un monstre ; un Projectile s'en sert pour disparaître.
+func on_hit() -> void:
+	pass
