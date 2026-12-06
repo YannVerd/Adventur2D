@@ -1,6 +1,7 @@
 extends CanvasLayer
 ## L'interface affichée par-dessus le jeu : les cœurs du héros et, dessous,
-## le nombre d'éclats.
+## le nombre d'éclats ; en haut à droite, la salle du donjon où l'on est ;
+## en bas, la barre de vie du boss quand il y en a un.
 ##
 ## Un CanvasLayer se dessine dans son propre calque, indépendant de la caméra :
 ## les cœurs restent collés en haut à gauche de l'écran quand le héros bouge.
@@ -21,6 +22,19 @@ extends CanvasLayer
 @onready var hearts_box: HBoxContainer = $Coeurs
 ## Le nombre d'éclats, à droite de la petite icône.
 @onready var eclats_label: Label = $Eclats/Nombre
+## « Salle 2/5 » en haut à droite.
+@onready var room_label: Label = $Salle
+## La barre de vie du boss : un fond et une jauge (deux ColorRect).
+@onready var boss_bar: Control = $Boss
+@onready var boss_name: Label = $Boss/Nom
+@onready var boss_gauge: ColorRect = $Boss/Fond/Jauge
+## Un message au centre de l'écran (« Victoire ! »).
+@onready var message: Label = $Message
+
+
+func _ready() -> void:
+	boss_bar.visible = false
+	message.visible = false
 
 
 ## Redessine la rangée de cœurs pour « health » PV sur « max_health ».
@@ -68,3 +82,39 @@ func update_eclats(eclats: int) -> void:
 		var tween := create_tween()
 		tween.tween_property(eclats_label, "position:y", -2.0, 0.06)
 		tween.tween_property(eclats_label, "position:y", 0.0, 0.06)
+
+
+## Affiche « Salle n/total », ou rien si n vaut 0 (au village).
+func update_room(number: int, total: int) -> void:
+	room_label.visible = number > 0
+	room_label.text = "Salle %d/%d" % [number, total]
+
+
+## Montre la barre de vie du boss, pleine.
+func show_boss(display_name: String, health: int, max_health: int) -> void:
+	boss_name.text = display_name
+	boss_bar.visible = true
+	update_boss(health, max_health)
+
+
+## Ajuste la jauge : sa largeur suit la part de points de vie restants.
+func update_boss(health: int, max_health: int) -> void:
+	var ratio := float(health) / max_health
+	var full_width: float = boss_gauge.get_parent().size.x
+	create_tween().tween_property(boss_gauge, "size:x", full_width * ratio, 0.15)
+
+
+func hide_boss() -> void:
+	boss_bar.visible = false
+
+
+## Affiche « text » au centre de l'écran pendant quelques secondes.
+func show_message(text: String, duration: float = 2.5) -> void:
+	message.text = text
+	message.visible = true
+	message.modulate.a = 0.0
+	var tween := create_tween()
+	tween.tween_property(message, "modulate:a", 1.0, 0.3)
+	tween.tween_interval(duration)
+	tween.tween_property(message, "modulate:a", 0.0, 0.5)
+	tween.tween_callback(message.hide)

@@ -1,4 +1,4 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/props/porte.gd" id="1_porte"]
 [ext_resource type="Texture2D" path="res://assets/tilesets/dungeon_0x72.png" id="2_atlas"]
@@ -6,6 +6,13 @@
 [sub_resource type="AtlasTexture" id="Atlas_door_open"]
 atlas = ExtResource("2_atlas")
 region = Rect2(80, 240, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Atlas_door_closed"]
+atlas = ExtResource("2_atlas")
+region = Rect2(32, 240, 32, 32)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_barriere"]
+size = Vector2(32, 16)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_zone"]
 size = Vector2(32, 16)
@@ -21,3 +28,13 @@ texture = SubResource("Atlas_door_open")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("RectangleShape2D_zone")
+
+[node name="Battant" type="Sprite2D" parent="."]
+visible = false
+texture = SubResource("Atlas_door_closed")
+
+[node name="Barriere" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Barriere"]
+shape = SubResource("RectangleShape2D_barriere")
+disabled = true

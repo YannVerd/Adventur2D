@@ -37,6 +37,36 @@ const SAVE_VERSION := 1
 ## Le village : chaque run commence (et recommence après la mort) ici.
 const FIRST_ROOM := "res://scenes/rooms/village.tscn"
 
+# --- Le donjon d'un run ------------------------------------------------------
+#
+# Le donjon est une suite de salles : l'entrée (toujours la même, juste au
+# nord du village), puis quelques salles tirées au hasard parmi les salles
+# préfabriquées, et enfin la salle du boss. On monte toujours vers le nord :
+# chaque salle se quitte par sa porte nord et s'entre par sa porte sud.
+#
+#   village -> entrée -> salle ? -> salle ? -> salle ? -> boss
+#
+# Pour ajouter une salle au tirage : la dessiner avec une « PorteSud »
+# (Destination : Salle précédente) et une « PorteNord » (Destination : Salle
+# suivante), puis ajouter son chemin à ROOM_POOL.
+
+## La première salle du donjon, toujours la même.
+const ENTRANCE_ROOM := "res://scenes/rooms/room_01.tscn"
+## Les salles parmi lesquelles on tire celles du run.
+const ROOM_POOL: Array[String] = [
+	"res://scenes/rooms/room_02.tscn",
+	"res://scenes/rooms/room_03.tscn",
+	"res://scenes/rooms/room_04.tscn",
+	"res://scenes/rooms/room_05.tscn",
+]
+## La dernière salle : celle du boss.
+const BOSS_ROOM := "res://scenes/rooms/salle_boss.tscn"
+## Combien de salles du tirage entre l'entrée et le boss.
+const ROOMS_PER_RUN := 3
+## Par où on entre dans une salle du donjon, et par où on en sort.
+const ENTRY_DOOR := &"PorteSud"
+const EXIT_DOOR := &"PorteNord"
+
 ## Salle où se trouve le héros (chemin de sa scène).
 var current_room: String = FIRST_ROOM
 ## Nom de la porte par laquelle il y est entré. Vide = début du run : le
@@ -47,6 +77,12 @@ var entry_door: StringName = &""
 ## { "res://scenes/rooms/room_01.tscn": { "Gobelin2": true, … }, … }
 ## Les clés intérieures sont les chemins des nœuds depuis la racine de la salle.
 var _removed := {}
+
+## Les salles du run en cours, dans l'ordre (voir _draw_dungeon()).
+var dungeon: Array[String] = []
+## La « graine » du run : un nombre tiré au hasard à chaque nouveau run, dont
+## découlent les tirages des points d'apparition (voir rng_for()).
+var run_seed: int = 0
 
 ## Les éclats ramassés, toutes parties confondues : on les garde à la mort.
 var eclats: int = 0
@@ -59,13 +95,62 @@ func _ready() -> void:
 	# Les autoloads sont prêts avant la scène principale : quand le HUD et le
 	# héros demandent les éclats et les compétences, ils sont déjà chargés.
 	load_game()
+	_draw_dungeon()
 
 
-## Remet tout à zéro pour un nouveau run (après un Game Over).
+## Remet tout à zéro pour un nouveau run (après un Game Over, ou au retour
+## au village) : un nouveau donjon est tiré.
 func new_run() -> void:
 	current_room = FIRST_ROOM
 	entry_door = &""
 	_removed.clear()
+	_draw_dungeon()
+
+
+## Tire l'ordre des salles du run et une nouvelle graine.
+func _draw_dungeon() -> void:
+	# randi() : un entier au hasard. Godot mélange déjà son générateur au
+	# lancement du jeu, chaque partie est donc différente.
+	run_seed = randi()
+	var pool := ROOM_POOL.duplicate()
+	# shuffle() mélange le tableau sur place, comme un jeu de cartes ; on
+	# garde ensuite les ROOMS_PER_RUN premières.
+	pool.shuffle()
+	dungeon.clear()
+	dungeon.append(ENTRANCE_ROOM)
+	dungeon.append_array(pool.slice(0, ROOMS_PER_RUN))
+	dungeon.append(BOSS_ROOM)
+
+
+## La salle qui suit « room_path » dans le donjon, ou "" s'il n'y en a pas.
+func next_room(room_path: String) -> String:
+	var index := dungeon.find(room_path)
+	if index == -1 or index + 1 >= dungeon.size():
+		return ""
+	return dungeon[index + 1]
+
+
+## La salle qui précède « room_path » dans le donjon, ou "" s'il n'y en a pas.
+func previous_room(room_path: String) -> String:
+	var index := dungeon.find(room_path)
+	if index <= 0:
+		return ""
+	return dungeon[index - 1]
+
+
+## Numéro de la salle dans le donjon (1 pour l'entrée), 0 hors du donjon.
+func room_number(room_path: String) -> int:
+	return dungeon.find(room_path) + 1
+
+
+## Un générateur de hasard propre à un endroit du run : il donne toujours les
+## mêmes tirages pour la même salle et la même clé, tant que le run dure.
+## hash() transforme n'importe quelle valeur en un grand nombre, qui sert de
+## graine : même valeur en entrée, même graine, mêmes tirages.
+func rng_for(room_path: String, key: String) -> RandomNumberGenerator:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([run_seed, room_path, key])
+	return rng
 
 
 ## Note la salle où entre le héros, et par quelle porte.

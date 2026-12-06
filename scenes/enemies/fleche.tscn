@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/projectile.gd" id="1_projectile"]
+[ext_resource type="Texture2D" path="res://assets/tilesets/dungeon_0x72.png" id="2_atlas"]
+
+[sub_resource type="AtlasTexture" id="Atlas_fleche"]
+atlas = ExtResource("2_atlas")
+region = Rect2(324, 202, 7, 21)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_pointe"]
+radius = 3.0
+
+[node name="Fleche" type="Area2D"]
+collision_layer = 4
+collision_mask = 1
+monitorable = true
+script = ExtResource("1_projectile")
+speed = 120.0
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.75, 0.75)
+texture = SubResource("Atlas_fleche")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_pointe")

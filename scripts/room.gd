@@ -24,11 +24,36 @@ func _ready() -> void:
 	# Portes, monstres et objets sont posés directement sous la racine de la
 	# salle : get_children() suffit à les passer en revue.
 	for node in get_children():
+		if node is Apparition:
+			# D'abord remplacer le point d'apparition par son monstre : le
+			# monstre est ensuite traité comme s'il avait été posé à la main.
+			node = _spawn_from(node)
+			if node == null:
+				continue
 		if node is Porte:
 			# bind() ajoute un argument à l'appel : la porte elle-même.
 			node.player_entered.connect(door_entered.emit.bind(node))
 		elif node.is_in_group(REMEMBERED_GROUP):
 			_forget_or_watch(node)
+
+
+## Remplace le point d'apparition « marker » par le monstre tiré pour ce
+## run. Le monstre prend le nom du point : GameState se souvient de lui par
+## ce nom (« Apparition3 ») s'il meurt. Renvoie le monstre, ou null.
+func _spawn_from(marker: Apparition) -> Node:
+	var scene := marker.choisir(scene_file_path)
+	var spawn_name := marker.name
+	var spawn_position := marker.position
+	# On libère le point tout de suite, pour que son nom soit disponible.
+	remove_child(marker)
+	marker.free()
+	if scene == null:
+		return null
+	var enemy := scene.instantiate()
+	enemy.name = spawn_name
+	enemy.position = spawn_position
+	add_child(enemy)
+	return enemy
 
 
 ## Un objet déjà détruit pendant ce run est retiré tout de suite ; sinon on
