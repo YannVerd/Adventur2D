@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Competence" format=3]
+
+[ext_resource type="Script" path="res://scripts/competences/competence.gd" id="1_comp"]
+[ext_resource type="Texture2D" path="res://assets/tilesets/dungeon_0x72.png" id="2_atlas"]
+
+[sub_resource type="AtlasTexture" id="Atlas_icone"]
+atlas = ExtResource("2_atlas")
+region = Rect2(289, 370, 13, 12)
+
+[resource]
+script = ExtResource("1_comp")
+id = &"coeur"
+nom = "Cœur supplémentaire"
+description = "Un cœur de plus pour chaque run."
+prix = 6
+icone = SubResource("Atlas_icone")

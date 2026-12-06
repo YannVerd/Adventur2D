@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Competence" format=3]
+
+[ext_resource type="Script" path="res://scripts/competences/competence.gd" id="1_comp"]
+[ext_resource type="Texture2D" path="res://assets/tilesets/dungeon_0x72.png" id="2_atlas"]
+
+[sub_resource type="AtlasTexture" id="Atlas_icone"]
+atlas = ExtResource("2_atlas")
+region = Rect2(339, 10, 10, 21)
+
+[resource]
+script = ExtResource("1_comp")
+id = &"attaque_chargee"
+nom = "Attaque chargée"
+description = "Garder l'attaque enfoncée après un coup, puis relâcher : un coup plus large qui fait 3 fois plus mal."
+prix = 15
+icone = SubResource("Atlas_icone")

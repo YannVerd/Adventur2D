@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1_hud"]
 [ext_resource type="Texture2D" path="res://assets/tilesets/dungeon_0x72.png" id="2_atlas"]
@@ -15,6 +15,10 @@ region = Rect2(305, 370, 13, 12)
 atlas = ExtResource("2_atlas")
 region = Rect2(321, 370, 13, 12)
 
+[sub_resource type="AtlasTexture" id="Atlas_eclat"]
+atlas = ExtResource("2_atlas")
+region = Rect2(289, 385, 6, 7)
+
 [node name="HUD" type="CanvasLayer"]
 layer = 10
 script = ExtResource("1_hud")
@@ -28,3 +32,24 @@ offset_top = 4.0
 offset_right = 84.0
 offset_bottom = 16.0
 theme_override_constants/separation = 1
+
+[node name="Eclats" type="HBoxContainer" parent="."]
+offset_left = 5.0
+offset_top = 18.0
+offset_right = 65.0
+offset_bottom = 30.0
+theme_override_constants/separation = 3
+
+[node name="Icone" type="TextureRect" parent="Eclats"]
+modulate = Color(0.75, 0.95, 1.5, 1)
+layout_mode = 2
+texture = SubResource("Atlas_eclat")
+stretch_mode = 5
+
+[node name="Nombre" type="Label" parent="Eclats"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.95, 1, 1)
+theme_override_colors/font_outline_color = Color(0.0941, 0.0745, 0.0863, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 8
+text = "0"

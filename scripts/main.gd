@@ -27,6 +27,11 @@ func _ready() -> void:
 	# … et on les dessine une première fois, avant tout coup reçu.
 	hud.update_hearts(player.health, player.max_health)
 
+	# Le compteur d'éclats suit GameState, qui survit aux morts : on affiche
+	# tout de suite ceux déjà gagnés lors des runs précédents.
+	GameState.eclats_changed.connect(hud.update_eclats)
+	hud.update_eclats(GameState.eclats)
+
 	# À la mort du héros, l'écran Game Over prend le relais.
 	player.died.connect(game_over.open)
 
@@ -67,6 +72,12 @@ func _load_room(room_path: String, door_name: StringName) -> void:
 	# Premier enfant : la salle est dessinée sous le héros et l'interface.
 	move_child(room, 0)
 	room.door_entered.connect(_on_door_entered)
+
+	# Revenir au village par une porte termine le run : le donjon est remis à
+	# neuf et le héros soigné. Éclats et compétences, eux, restent.
+	if room_path == GameState.FIRST_ROOM and not door_name.is_empty():
+		GameState.new_run()
+		player.heal_full()
 	GameState.enter_room(room_path, door_name)
 
 	if door_name.is_empty():

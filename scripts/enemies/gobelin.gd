@@ -8,8 +8,7 @@ extends CharacterBody2D
 ## se règlent copie par copie dans l'Inspecteur.
 
 ## Émis à la mort. La salle s'y branche pour que GameState retienne que ce
-## gobelin est mort (voir room.gd). Il servira aussi à lâcher des éclats
-## (étape 8).
+## gobelin est mort (voir room.gd).
 signal died
 
 ## Vitesse de poursuite, en pixels par seconde (le héros va à 80).
@@ -22,6 +21,9 @@ signal died
 @export var knockback_speed: float = 180.0
 ## Freinage du recul, en pixels par seconde, chaque seconde.
 @export var knockback_friction: float = 900.0
+## Nombre d'éclats lâchés à la mort, tiré au hasard entre ces deux valeurs.
+@export var eclats_min: int = 1
+@export var eclats_max: int = 2
 
 ## Vitesse de recul en cours. Vector2.ZERO = pas de recul, il peut marcher.
 var knockback := Vector2.ZERO
@@ -99,6 +101,9 @@ func _flash() -> void:
 
 func _die() -> void:
 	died.emit()
+	# randi_range() tire un entier entre les deux bornes, incluses.
+	# get_parent() : la salle. Les éclats y restent quand le gobelin disparaît.
+	Eclat.lacher(get_parent(), global_position, randi_range(eclats_min, eclats_max))
 	# Plus de collisions ni de dégâts pendant l'effet de disparition.
 	# set_deferred() : on ne touche pas aux collisions au milieu d'un signal physique.
 	$CollisionShape2D.set_deferred("disabled", true)

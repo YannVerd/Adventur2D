@@ -12,10 +12,19 @@ extends Node
 ## de retour et les caisses cassées réparées. GameState, lui, survit au
 ## changement de salle : il se souvient de ce qui a disparu.
 ##
-## Plus tard, il gardera aussi les éclats ramassés pendant le run (étape 8).
+## Il garde aussi ce qui dure plus longtemps qu'un run : les éclats et les
+## compétences achetées au village. new_run() ne les efface pas. Pour
+## l'instant ils disparaissent quand on ferme le jeu : la sauvegarde sur le
+## disque viendra à l'étape 9.
 
-## La salle où commence chaque run.
-const FIRST_ROOM := "res://scenes/rooms/room_01.tscn"
+## Émis quand le nombre d'éclats change. Le HUD s'y branche.
+signal eclats_changed(eclats: int)
+## Émis après l'achat d'une compétence. Le héros s'y branche pour en
+## profiter tout de suite (un cœur de plus, par exemple).
+signal competences_changed
+
+## Le village : chaque run commence (et recommence après la mort) ici.
+const FIRST_ROOM := "res://scenes/rooms/village.tscn"
 
 ## Salle où se trouve le héros (chemin de sa scène).
 var current_room: String = FIRST_ROOM
@@ -27,6 +36,12 @@ var entry_door: StringName = &""
 ## { "res://scenes/rooms/room_01.tscn": { "Gobelin2": true, … }, … }
 ## Les clés intérieures sont les chemins des nœuds depuis la racine de la salle.
 var _removed := {}
+
+## Les éclats ramassés, toutes parties confondues : on les garde à la mort.
+var eclats: int = 0
+## Les compétences achetées : { &"roulade": true, … }. Un dictionnaire sert
+## ici d'ensemble : seule la présence de la clé compte.
+var _competences := {}
 
 
 ## Remet tout à zéro pour un nouveau run (après un Game Over).
@@ -53,3 +68,25 @@ func remember_removed(room_path: String, node_path: NodePath) -> void:
 ## Vrai si cet objet de cette salle a déjà disparu pendant le run.
 func is_removed(room_path: String, node_path: NodePath) -> bool:
 	return _removed.get(room_path, {}).has(str(node_path))
+
+
+## Ajoute des éclats (un éclat ramassé, par exemple).
+func add_eclats(amount: int) -> void:
+	eclats += amount
+	eclats_changed.emit(eclats)
+
+
+## Vrai si la compétence « id » a été achetée au village.
+func has_competence(id: StringName) -> bool:
+	return _competences.has(id)
+
+
+## Achète une compétence si on a assez d'éclats. Renvoie vrai si l'achat a
+## eu lieu.
+func buy(competence: Competence) -> bool:
+	if has_competence(competence.id) or eclats < competence.prix:
+		return false
+	_competences[competence.id] = true
+	add_eclats(-competence.prix)
+	competences_changed.emit()
+	return true
