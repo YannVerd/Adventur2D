@@ -83,7 +83,7 @@ size = Vector2(14, 14)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hit"]
 size = Vector2(14, 12)
 
-[node name="Gobelin" type="CharacterBody2D"]
+[node name="Gobelin" type="CharacterBody2D" groups=["remembered"]]
 motion_mode = 1
 script = ExtResource("1_gobelin")
 

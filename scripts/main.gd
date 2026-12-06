@@ -1,19 +1,26 @@
 extends Node2D
-## Scène principale : une salle, le héros, l'interface (HUD) et l'écran Game Over.
+## Scène principale : la salle en cours, le héros, l'interface (HUD), le
+## fondu entre les salles et l'écran Game Over.
 ##
-## C'est elle qui relie les morceaux entre eux : le héros émet des signaux,
-## le HUD et le Game Over y réagissent, sans se connaître les uns les autres.
+## Le héros, le HUD et le Game Over restent en place pendant tout le run ;
+## seule la salle change. Quand le héros passe une porte, on détruit la salle
+## actuelle et on instancie la suivante à partir de sa scène (.tscn). Ce que
+## la salle détruite doit « se rappeler » est gardé dans GameState.
 
-@onready var room := $Salle01
 @onready var player := $Player
 @onready var camera: Camera2D = $Player/Camera2D
 @onready var hud := $HUD
 @onready var game_over := $GameOver
+@onready var transition := $Transition
+
+## La salle affichée. Elle est créée par le code, pas posée dans main.tscn.
+var room: Room
+
+## Vrai pendant un changement de salle, pour ignorer une seconde porte.
+var _is_changing_room := false
 
 
 func _ready() -> void:
-	_limit_camera_to(room.get_bounds())
-
 	# Les cœurs suivent les PV du héros…
 	player.health_changed.connect(hud.update_hearts)
 	player.health_changed.connect(func(_health, _max_health): hud.shake())
@@ -22,6 +29,55 @@ func _ready() -> void:
 
 	# À la mort du héros, l'écran Game Over prend le relais.
 	player.died.connect(game_over.open)
+
+	# On démarre dans la salle notée par GameState : la première salle en
+	# début de run.
+	_load_room(GameState.current_room, GameState.entry_door)
+
+
+## Le héros a franchi une porte : fondu au noir, changement de salle, retour.
+func _on_door_entered(door: Porte) -> void:
+	if _is_changing_room:
+		return
+	_is_changing_room = true
+
+	# La pause fige tout (héros, monstres, minuteurs) pendant le fondu. Le
+	# voile continue de tourner car son « Process > Mode » vaut « Always ».
+	get_tree().paused = true
+	await transition.fade_out()
+	_load_room(door.target_room, door.target_door)
+	await transition.fade_in()
+	get_tree().paused = false
+
+	_is_changing_room = false
+
+
+## Remplace la salle actuelle par celle de la scène « room_path », et place
+## le héros devant la porte « door_name » (ou au départ si elle est vide).
+func _load_room(room_path: String, door_name: StringName) -> void:
+	if room:
+		# remove_child() la retire de l'arbre tout de suite ; queue_free()
+		# libère sa mémoire à la fin de l'image.
+		remove_child(room)
+		room.queue_free()
+
+	# load() lit la scène sur le disque, instantiate() en fabrique une copie.
+	room = load(room_path).instantiate()
+	add_child(room)
+	# Premier enfant : la salle est dessinée sous le héros et l'interface.
+	move_child(room, 0)
+	room.door_entered.connect(_on_door_entered)
+	GameState.enter_room(room_path, door_name)
+
+	if door_name.is_empty():
+		player.place_at(room.get_start_position(), Vector2.DOWN)
+	else:
+		var door := room.get_door(door_name)
+		player.place_at(door.get_arrival_position(), door.get_inward_direction())
+
+	_limit_camera_to(room.get_bounds())
+	# Sans ça, la caméra glisserait depuis l'ancienne position du héros.
+	camera.reset_smoothing()
 
 
 ## Empêche la caméra de montrer ce qui dépasse de la salle (le vide noir).

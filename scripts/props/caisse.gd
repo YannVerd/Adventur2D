@@ -2,6 +2,10 @@ extends StaticBody2D
 ## Une caisse en bois qui se casse après quelques coups d'épée.
 ## Elle sert de cible d'entraînement en attendant les vrais monstres.
 
+## Émis quand la caisse se casse. La salle s'y branche pour que GameState
+## retienne qu'elle est cassée (voir room.gd).
+signal broken
+
 ## Nombre de coups encaissés avant de se casser.
 @export var health: int = 3
 
@@ -37,6 +41,7 @@ func _flash_and_shake() -> void:
 
 
 func _break() -> void:
+	broken.emit()
 	# On coupe les collisions tout de suite : le héros peut passer et l'épée
 	# ne compte plus de coups pendant l'effet de disparition.
 	# set_deferred() attend la fin de l'étape physique en cours pour modifier

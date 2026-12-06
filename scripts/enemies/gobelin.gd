@@ -7,8 +7,9 @@ extends CharacterBody2D
 ## et chaque copie a ses propres points de vie. Les variables « @export »
 ## se règlent copie par copie dans l'Inspecteur.
 
-## Émis à la mort. Personne ne l'écoute encore : il servira à lâcher des
-## éclats (étape 8) ou à ouvrir les portes quand la salle est vidée.
+## Émis à la mort. La salle s'y branche pour que GameState retienne que ce
+## gobelin est mort (voir room.gd). Il servira aussi à lâcher des éclats
+## (étape 8).
 signal died
 
 ## Vitesse de poursuite, en pixels par seconde (le héros va à 80).
