@@ -2,8 +2,8 @@ extends CharacterBody2D
 ## Le héros : se déplace dans 8 directions, s'anime dans 4 directions,
 ## donne des coups d'épée et perd des points de vie au contact des monstres.
 
-## Émis quand les points de vie changent. L'interface (étape 6) s'y branchera
-## pour afficher les cœurs, sans que le héros ait besoin de la connaître.
+## Émis quand les points de vie changent. Le HUD s'y branche (dans main.gd)
+## pour afficher les cœurs, sans que le héros ait besoin de le connaître.
 signal health_changed(health: int, max_health: int)
 ## Émis quand les points de vie tombent à 0.
 signal died
@@ -136,7 +136,7 @@ func _on_animation_finished(animation_name: StringName) -> void:
 
 func _on_hurt(attacker: Hitbox) -> void:
 	if health == 0:
-		return  # Déjà mort : on attend la relance de la salle.
+		return  # Déjà mort : on attend l'écran Game Over.
 	health = maxi(health - attacker.damage, 0)
 	health_changed.emit(health, max_health)
 
@@ -162,8 +162,20 @@ func _stop_blinking() -> void:
 
 
 func _die() -> void:
+	# Plus de contrôle ni de coups reçus. set_deferred() : on ne change pas
+	# une zone physique au milieu du signal physique qui nous a appelés.
+	set_physics_process(false)
+	hurtbox.set_deferred("monitoring", false)
+	_stop_blinking()
+	sprite.play("idle_side" if facing.x != 0 else "idle_down")
+	sprite.stop()
+
+	# Petite chute : le héros bascule sur le côté et rougit.
+	# parallel() : les deux propriétés changent en même temps.
+	var tween := create_tween()
+	tween.tween_property(sprite, "rotation", PI / 2, 0.4) \
+		.set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(sprite, "modulate", Color(1, 0.4, 0.4), 0.4)
+
+	# La scène principale écoute ce signal pour afficher le Game Over.
 	died.emit()
-	# Provisoire : en attendant l'écran Game Over de l'étape 6, on relance la
-	# salle. call_deferred() attend la fin de l'image en cours : on ne détruit
-	# pas la scène au milieu d'un signal physique.
-	get_tree().reload_current_scene.call_deferred()
