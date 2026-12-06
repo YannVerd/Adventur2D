@@ -50,11 +50,27 @@ func _on_door_entered(door: Porte) -> void:
 	# voile continue de tourner car son « Process > Mode » vaut « Always ».
 	get_tree().paused = true
 	await transition.fade_out()
-	_load_room(door.target_room, door.target_door)
+	var target := _resolve_door(door)
+	_load_room(target[0], target[1])
 	await transition.fade_in()
 	get_tree().paused = false
 
 	_is_changing_room = false
+
+
+## Où mène la porte : [chemin de la salle, nom de la porte d'arrivée].
+## Les portes du donjon ne connaissent pas leur destination à l'avance : elle
+## dépend de l'ordre des salles tiré pour ce run, que GameState connaît.
+func _resolve_door(door: Porte) -> Array:
+	match door.destination:
+		Porte.Destination.SALLE_SUIVANTE:
+			# On entre dans la salle suivante par sa porte sud…
+			return [GameState.next_room(GameState.current_room), GameState.ENTRY_DOOR]
+		Porte.Destination.SALLE_PRECEDENTE:
+			# … et on revient dans la précédente par sa porte nord.
+			return [GameState.previous_room(GameState.current_room), GameState.EXIT_DOOR]
+		_:
+			return [door.target_room, door.target_door]
 
 
 ## Remplace la salle actuelle par celle de la scène « room_path », et place
@@ -86,9 +102,26 @@ func _load_room(room_path: String, door_name: StringName) -> void:
 		var door := room.get_door(door_name)
 		player.place_at(door.get_arrival_position(), door.get_inward_direction())
 
+	hud.update_room(GameState.room_number(room_path), GameState.dungeon.size())
+	_connect_boss()
+
 	_limit_camera_to(room.get_bounds())
 	# Sans ça, la caméra glisserait depuis l'ancienne position du héros.
 	camera.reset_smoothing()
+
+
+## Si la salle a un boss (groupe « boss »), sa barre de vie apparaît en bas
+## de l'écran et suit ses points de vie. Sinon, on la cache.
+func _connect_boss() -> void:
+	hud.hide_boss()
+	if room.has_signal(&"boss_defeated"):
+		room.boss_defeated.connect(hud.show_message.bind("Victoire !", 2.5))
+	# Un boss déjà vaincu pendant ce run a été retiré par la salle : il n'est
+	# plus dans le groupe, et la barre reste cachée.
+	for boss in get_tree().get_nodes_in_group(&"boss"):
+		hud.show_boss(boss.display_name, boss.health, boss.max_health)
+		boss.health_changed.connect(hud.update_boss)
+		boss.died.connect(hud.hide_boss)
 
 
 ## Empêche la caméra de montrer ce qui dépasse de la salle (le vide noir).

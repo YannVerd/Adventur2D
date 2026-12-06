@@ -43,6 +43,7 @@ func _on_area_entered(area: Area2D) -> void:
 
 func _take_hit(hitbox: Hitbox) -> void:
 	hurt.emit(hitbox)
+	hitbox.on_hit()
 	if invincibility_time > 0.0:
 		is_invincible = true
 		invincibility_started.emit()

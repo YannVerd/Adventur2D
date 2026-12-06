@@ -84,6 +84,7 @@ interact={
 2d_physics/layer_1="monde"
 2d_physics/layer_2="attaques_heros"
 2d_physics/layer_3="attaques_ennemis"
+2d_physics/layer_4="trous"
 
 [rendering]
 
