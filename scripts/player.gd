@@ -403,6 +403,12 @@ func _apply_competences() -> void:
 	health += gained
 
 
+## Rend tous les points de vie (retour au village).
+func heal_full() -> void:
+	health = max_health
+	health_changed.emit(health, max_health)
+
+
 func _on_competences_changed() -> void:
 	_apply_competences()
 	health_changed.emit(health, max_health)

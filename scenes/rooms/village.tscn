@@ -23,6 +23,7 @@ position = Vector2(160, 150)
 [node name="PorteDonjon" parent="." unique_id=1688328119 instance=ExtResource("3_quwwm")]
 position = Vector2(160, 16)
 target_room = "res://scenes/rooms/room_01.tscn"
+target_door = &"PorteSud"
 
 [node name="Marchand" parent="." unique_id=2026230480 instance=ExtResource("4_2sunw")]
 position = Vector2(88, 88)

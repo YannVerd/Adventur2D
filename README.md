@@ -6,7 +6,7 @@ Action-aventure en vue de dessus façon Zelda, en rogue-lite : des runs courts d
 
 1. Installer [Godot 4](https://godotengine.org/download) (version standard, pas .NET).
 2. Dans le gestionnaire de projets, cliquer sur « Importer » et choisir `project.godot`.
-3. Appuyer sur F5 : le héros (un chevalier) se déplace avec ZQSD, les flèches ou le stick gauche d'une manette, dans une première salle de donjon plus grande que l'écran. La caméra le suit et s'arrête aux bords de la salle ; murs et trous bloquent le passage. Espace, J ou le bouton X de la manette donne un coup d'épée dans la direction regardée : trois coups cassent une caisse. Des gobelins attendent dans les coins : ils poursuivent le héros quand il s'approche, le blessent au contact (5 points de vie, une seconde d'invincibilité après chaque coup) et meurent après trois coups d'épée. Une arche au nord et un passage à l'est mènent à deux autres salles ; les monstres tués et les caisses cassées le restent quand on revient. Chaque run commence au village : le marchand (s'approcher, puis E ou le bouton Y de la manette) vend trois compétences contre des éclats, et l'arche du nord mène au donjon. Les gobelins lâchent 1 ou 2 éclats en mourant, les caisses parfois un ; on les ramasse en passant dessus. À 0 point de vie, l'écran Game Over ramène au village : le donjon est remis à neuf, mais les éclats et les compétences restent (jusqu'à la fermeture du jeu pour l'instant : la sauvegarde arrive à l'étape 9).
+3. Appuyer sur F5 : le héros (un chevalier) se déplace avec ZQSD, les flèches ou le stick gauche d'une manette, dans une première salle de donjon plus grande que l'écran. La caméra le suit et s'arrête aux bords de la salle ; murs et trous bloquent le passage. Espace, J ou le bouton X de la manette donne un coup d'épée dans la direction regardée : trois coups cassent une caisse. Des gobelins attendent dans les coins : ils poursuivent le héros quand il s'approche, le blessent au contact (5 points de vie, une seconde d'invincibilité après chaque coup) et meurent après trois coups d'épée. Une arche au nord et un passage à l'est mènent à deux autres salles ; les monstres tués et les caisses cassées le restent quand on revient. Chaque run commence au village : le marchand (s'approcher, puis E ou le bouton Y de la manette) vend trois compétences contre des éclats, et l'arche du nord mène au donjon. La porte au sud de la première salle ramène au village : cela termine le run (donjon remis à neuf, héros soigné, éclats gardés). Les gobelins lâchent 1 ou 2 éclats en mourant, les caisses parfois un ; on les ramasse en passant dessus. À 0 point de vie, l'écran Game Over ramène au village : le donjon est remis à neuf, mais les éclats et les compétences restent (jusqu'à la fermeture du jeu pour l'instant : la sauvegarde arrive à l'étape 9).
 
 ## Organisation
 
@@ -42,8 +42,8 @@ Une salle détruite oublie tout. C'est le rôle de `GameState`, un autoload (Pro
 
 | Salle | Taille (cases) | Sorties |
 | --- | --- | --- |
-| `village` | 20 × 12 | `PorteDonjon` (arche) vers le repère `Depart` de `room_01` ; on y revient seulement après un Game Over |
-| `room_01` | 30 × 17 | `PorteNord` (arche) vers `room_02`, `PorteEst` vers `room_03` |
+| `village` | 20 × 12 | `PorteDonjon` (arche) vers `room_01` ; y revenir termine le run |
+| `room_01` | 30 × 17 | `PorteNord` (arche) vers `room_02`, `PorteEst` vers `room_03`, `PorteSud` vers le village |
 | `room_02` | 20 × 14 | `PorteSud` vers `room_01` |
 | `room_03` | 24 × 15 | `PorteOuest` vers `room_01` |
 
