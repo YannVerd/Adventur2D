@@ -1,6 +1,12 @@
 extends CharacterBody2D
-## Le héros : se déplace dans 8 directions, s'anime dans 4 directions
-## et donne des coups d'épée.
+## Le héros : se déplace dans 8 directions, s'anime dans 4 directions,
+## donne des coups d'épée et perd des points de vie au contact des monstres.
+
+## Émis quand les points de vie changent. L'interface (étape 6) s'y branchera
+## pour afficher les cœurs, sans que le héros ait besoin de la connaître.
+signal health_changed(health: int, max_health: int)
+## Émis quand les points de vie tombent à 0.
+signal died
 
 ## Vitesse de déplacement, en pixels par seconde.
 @export var speed: float = 80.0
@@ -8,6 +14,16 @@ extends CharacterBody2D
 ## Dernière direction regardée : bas, haut, gauche ou droite.
 ## On la garde même à l'arrêt, pour savoir dans quel sens frapper.
 var facing := Vector2.DOWN
+
+## Points de vie maximum, et points de vie actuels.
+@export var max_health: int = 5
+@onready var health: int = max_health
+
+## Vitesse du recul quand un monstre nous touche, et son freinage.
+@export var knockback_speed: float = 200.0
+@export var knockback_friction: float = 1000.0
+## Vitesse de recul en cours. Vector2.ZERO = pas de recul.
+var knockback := Vector2.ZERO
 
 ## Vrai pendant un coup d'épée : le héros s'arrête le temps de frapper.
 var is_attacking := false
@@ -19,14 +35,30 @@ var is_attacking := false
 @onready var sword: Node2D = $Epee
 ## Joue l'animation « attaque » : balayage de la lame et activation de la Hitbox.
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
+## Zone qui reçoit les coups des monstres (couche 3 « attaques_ennemis »).
+@onready var hurtbox: Hurtbox = $Hurtbox
+
+## Tween du clignotement pendant l'invincibilité, pour pouvoir l'arrêter.
+var _blink_tween: Tween
 
 
 func _ready() -> void:
 	# « animation_finished » est émis quand une animation non bouclée se termine.
 	animation_player.animation_finished.connect(_on_animation_finished)
+	hurtbox.hurt.connect(_on_hurt)
+	hurtbox.invincibility_started.connect(_start_blinking)
+	hurtbox.invincibility_ended.connect(_stop_blinking)
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	# Touché : on est repoussé, sans contrôle, jusqu'à ce que le recul s'épuise.
+	# move_toward() rapproche le vecteur de zéro d'un pas fixe à chaque image.
+	if knockback != Vector2.ZERO:
+		velocity = knockback
+		knockback = knockback.move_toward(Vector2.ZERO, knockback_friction * delta)
+		move_and_slide()
+		return
+
 	if is_attacking:
 		return
 
@@ -100,3 +132,38 @@ func _attack() -> void:
 func _on_animation_finished(animation_name: StringName) -> void:
 	if animation_name == &"attaque":
 		is_attacking = false
+
+
+func _on_hurt(attacker: Hitbox) -> void:
+	if health == 0:
+		return  # Déjà mort : on attend la relance de la salle.
+	health = maxi(health - attacker.damage, 0)
+	health_changed.emit(health, max_health)
+
+	# Repoussé dans la direction opposée au monstre.
+	knockback = (global_position - attacker.global_position).normalized() * knockback_speed
+
+	if health == 0:
+		_die()
+
+
+## Clignotement pendant l'invincibilité : un Tween qui boucle (set_loops())
+## et fait varier la transparence du sprite.
+func _start_blinking() -> void:
+	_blink_tween = create_tween().set_loops()
+	_blink_tween.tween_property(sprite, "modulate:a", 0.2, 0.05)
+	_blink_tween.tween_property(sprite, "modulate:a", 1.0, 0.05)
+
+
+func _stop_blinking() -> void:
+	if _blink_tween:
+		_blink_tween.kill()
+	sprite.modulate.a = 1.0
+
+
+func _die() -> void:
+	died.emit()
+	# Provisoire : en attendant l'écran Game Over de l'étape 6, on relance la
+	# salle. call_deferred() attend la fin de l'image en cours : on ne détruit
+	# pas la scène au milieu d'un signal physique.
+	get_tree().reload_current_scene.call_deferred()

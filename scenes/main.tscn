@@ -1,9 +1,10 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/rooms/room_01.tscn" id="2_room"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="3_player"]
 [ext_resource type="PackedScene" path="res://scenes/props/caisse.tscn" id="4_caisse"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/gobelin.tscn" id="5_gobelin"]
 
 [node name="Main" type="Node2D"]
 y_sort_enabled = true
@@ -19,6 +20,15 @@ position = Vector2(296, 136)
 
 [node name="Caisse3" parent="." instance=ExtResource("4_caisse")]
 position = Vector2(248, 200)
+
+[node name="Gobelin" parent="." instance=ExtResource("5_gobelin")]
+position = Vector2(88, 72)
+
+[node name="Gobelin2" parent="." instance=ExtResource("5_gobelin")]
+position = Vector2(408, 232)
+
+[node name="Gobelin3" parent="." instance=ExtResource("5_gobelin")]
+position = Vector2(88, 216)
 
 [node name="Player" parent="." instance=ExtResource("3_player")]
 position = Vector2(240, 144)
