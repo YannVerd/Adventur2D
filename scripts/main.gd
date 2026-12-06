@@ -27,6 +27,11 @@ func _ready() -> void:
 	# … et on les dessine une première fois, avant tout coup reçu.
 	hud.update_hearts(player.health, player.max_health)
 
+	# Le compteur d'éclats suit GameState, qui survit aux morts : on affiche
+	# tout de suite ceux déjà gagnés lors des runs précédents.
+	GameState.eclats_changed.connect(hud.update_eclats)
+	hud.update_eclats(GameState.eclats)
+
 	# À la mort du héros, l'écran Game Over prend le relais.
 	player.died.connect(game_over.open)
 

@@ -1,6 +1,6 @@
 extends StaticBody2D
 ## Une caisse en bois qui se casse après quelques coups d'épée.
-## Elle sert de cible d'entraînement en attendant les vrais monstres.
+## Elle contient parfois un éclat.
 
 ## Émis quand la caisse se casse. La salle s'y branche pour que GameState
 ## retienne qu'elle est cassée (voir room.gd).
@@ -8,6 +8,8 @@ signal broken
 
 ## Nombre de coups encaissés avant de se casser.
 @export var health: int = 3
+## Chance (de 0 à 1) de trouver un éclat dedans.
+@export_range(0.0, 1.0) var eclat_chance: float = 0.5
 
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var hurtbox: Hurtbox = $Hurtbox
@@ -42,6 +44,9 @@ func _flash_and_shake() -> void:
 
 func _break() -> void:
 	broken.emit()
+	# randf() tire un nombre entre 0 et 1 : inférieur à 0.5 une fois sur deux.
+	if randf() < eclat_chance:
+		Eclat.lacher(get_parent(), global_position, 1)
 	# On coupe les collisions tout de suite : le héros peut passer et l'épée
 	# ne compte plus de coups pendant l'effet de disparition.
 	# set_deferred() attend la fin de l'étape physique en cours pour modifier

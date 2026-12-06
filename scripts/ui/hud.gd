@@ -1,5 +1,6 @@
 extends CanvasLayer
-## L'interface affichée par-dessus le jeu : pour l'instant, les cœurs du héros.
+## L'interface affichée par-dessus le jeu : les cœurs du héros et, dessous,
+## le nombre d'éclats.
 ##
 ## Un CanvasLayer se dessine dans son propre calque, indépendant de la caméra :
 ## les cœurs restent collés en haut à gauche de l'écran quand le héros bouge.
@@ -18,6 +19,8 @@ extends CanvasLayer
 
 ## Le conteneur qui aligne les cœurs de gauche à droite.
 @onready var hearts_box: HBoxContainer = $Coeurs
+## Le nombre d'éclats, à droite de la petite icône.
+@onready var eclats_label: Label = $Eclats/Nombre
 
 
 ## Redessine la rangée de cœurs pour « health » PV sur « max_health ».
@@ -55,3 +58,13 @@ func shake() -> void:
 	tween.tween_property(hearts_box, "position:x", hearts_box.position.x + 2, 0.04)
 	tween.tween_property(hearts_box, "position:x", hearts_box.position.x - 2, 0.04)
 	tween.tween_property(hearts_box, "position:x", hearts_box.position.x, 0.04)
+
+
+## Affiche le nombre d'éclats, avec un petit saut quand il augmente.
+func update_eclats(eclats: int) -> void:
+	var gained := eclats > int(eclats_label.text)
+	eclats_label.text = str(eclats)
+	if gained:
+		var tween := create_tween()
+		tween.tween_property(eclats_label, "position:y", -2.0, 0.06)
+		tween.tween_property(eclats_label, "position:y", 0.0, 0.06)
