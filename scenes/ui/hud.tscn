@@ -1,0 +1,30 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1_hud"]
+[ext_resource type="Texture2D" path="res://assets/tilesets/dungeon_0x72.png" id="2_atlas"]
+
+[sub_resource type="AtlasTexture" id="Atlas_heart_full"]
+atlas = ExtResource("2_atlas")
+region = Rect2(289, 370, 13, 12)
+
+[sub_resource type="AtlasTexture" id="Atlas_heart_half"]
+atlas = ExtResource("2_atlas")
+region = Rect2(305, 370, 13, 12)
+
+[sub_resource type="AtlasTexture" id="Atlas_heart_empty"]
+atlas = ExtResource("2_atlas")
+region = Rect2(321, 370, 13, 12)
+
+[node name="HUD" type="CanvasLayer"]
+layer = 10
+script = ExtResource("1_hud")
+heart_full = SubResource("Atlas_heart_full")
+heart_half = SubResource("Atlas_heart_half")
+heart_empty = SubResource("Atlas_heart_empty")
+
+[node name="Coeurs" type="HBoxContainer" parent="."]
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 84.0
+offset_bottom = 16.0
+theme_override_constants/separation = 1
